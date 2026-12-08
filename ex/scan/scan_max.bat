@@ -1,5 +1,6 @@
 @ECHO OFF
 SETLOCAL ENABLEDELAYEDEXPANSION
+SET "pad=." & FOR /L %%i in (1, 1, 10) DO SET "pad=!pad!!pad!"
 IF not "%1" == "" (
     SET "children=%2"
     SET "id=%3"
@@ -32,7 +33,8 @@ EXIT
 
 CALL :RECEIVE_MAX
 
-ECHO %id%:%max%
+SET "msg=%id%:%max%!pad!"
+ECHO(!msg:~0,1021!
 CALL :WAIT_FOR %id%
 
 (ECHO %id% Prefix : %prefix%)>CON
@@ -82,7 +84,7 @@ IF not "%children%" == "0" (
     FOR /L %%G in (1, 1, %children%) DO (
         SET "line="
         SET /P "line="
-        FOR /F "tokens=1,2 delims=:" %%A in ("!line!") DO (
+        FOR /F "tokens=1,2 delims=:." %%A in ("!line!") DO (
             SET "c.id=%%A"
             SET "c.max=%%B"
         )

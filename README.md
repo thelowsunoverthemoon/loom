@@ -218,7 +218,7 @@ IF not "%1" == "" (
 )
 ```
 
-In this way, we can run multiple different processes without needing different files. ```!has.child!``` refers to how many children we have (how many ```SET /P```s to wait for) and the ```%1``` refers to the id of the thread. This is purely for debugging purposes, and is not needed. Overall, ```CREATE_TREE``` takes in a parameter ```n``` (must be even) that generates ```n``` threads, and constructs this tree into the ```%threads%``` variable. Here's the variable value with ```n = 4```:
+In this way, we can run multiple different processes without needing different files. ```!has.child!``` refers to how many children we have (how many ```SET /P```s to wait for) and the ```%1``` refers to the id of the thread. This is purely for debugging purposes, and is not needed. Overall, ```CREATE_TREE``` takes in a parameter ```n``` that generates ```n``` threads, and constructs this tree into the ```%threads%``` variable. Here's the variable value with ```n = 4```:
 
 ```Batch
 (START /B "" "C:\Users\test\parallel.bat" THREAD 0 1&((START /B "" "C:\Users\test\parallel.bat" THREAD 0 3)|START /B "" "C:\Users\test\parallel.bat" THREAD 1 2))| "C:\Users\test\parallel.bat" MAIN 2
@@ -243,13 +243,17 @@ FOR /L %%G in (1, 1, 20000) DO (
 )
 IF not "%children%" == "0" (
     FOR /L %%G in (1, 1, %children%) DO (
+        SET "add="
         SET /P "add="
-        SET /A "sum+=add"
+        FOR /F "delims=." %%V in ("!add!") DO SET /A "sum+=%%V"
     )
 )
-ECHO %sum%
+SET "msg=%sum%!pad!"
+ECHO(!msg:~0,1021!
 EXIT
 ```
+
+One important detail is that every message is padded to exactly 1021 characters (```pad``` is a string of 1024 dots, built at the start of the file). ```SET /P``` reads up to 1023 bytes at once and only keeps the first line. With a file that is fine, but a pipe can't go back, so if two children have already written their lines when the parent reads, the second one is thrown away. With exactly 1021 characters plus the line ending, each read gets exactly one message, no matter how many are waiting. This fix is from dbenham on DosTips. When reading, ```FOR /F "delims=."``` strips the padding off again.
 
 What's left is actually running it. Since this is just a variable, you can generate it once, and run it whenever:
 
