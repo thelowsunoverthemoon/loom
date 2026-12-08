@@ -1,5 +1,6 @@
 @ECHO OFF
 SETLOCAL ENABLEDELAYEDEXPANSION
+SET "pad=." & FOR /L %%i in (1, 1, 10) DO SET "pad=!pad!!pad!"
 IF not "%1" == "" (
     SET "children=%2"
     SET "id=%3"
@@ -52,7 +53,7 @@ FOR %%V in (!data.%id%!) DO (
 FOR /L %%G in (1, 1, %children%) DO (
     SET "line="
     SET /P "line="
-    FOR /F "tokens=1,2 delims=:" %%A in ("!line!") DO (
+    FOR /F "tokens=1,2 delims=:." %%A in ("!line!") DO (
         IF %%A LSS !min! (
             SET "min=%%A"
         )
@@ -79,7 +80,7 @@ IF not "%children%" == "0" (
     FOR /L %%G in (1, 1, %children%) DO (
         SET "line="
         SET /P "line="
-        FOR /F "tokens=1,2 delims=:" %%A in ("!line!") DO (
+        FOR /F "tokens=1,2 delims=:." %%A in ("!line!") DO (
             IF %%A LSS !min! (
                 SET "min=%%A"
             )
@@ -89,5 +90,6 @@ IF not "%children%" == "0" (
         )
     )
 )
-ECHO !min!:!max!
+SET "msg=!min!:!max!!pad!"
+ECHO(!msg:~0,1021!
 EXIT

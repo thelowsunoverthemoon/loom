@@ -2,7 +2,7 @@ SET "caller=%~1"
 CALL :%2 %3 %4 %5 %6 %7 %8 %9
 EXIT /B
 
-:: must be even number of threads
+:: any number of threads (odd counts used to build an empty "()" branch)
 :CREATE_TREE <n>
 SETLOCAL
 SET /A "total=%1", "start=%1 - 1"
@@ -23,8 +23,7 @@ SET /A "need.child=%1 %% (2 * stride)"
 IF "!need.child!" == "0" (
     SET /A "index=%1 + stride"
     IF !index! GEQ %total% (
-        SET "branch.%1=((!branch.%1!)^|START /B "" "%caller%" THREAD !has.child! %1 !children.%1!)"
-        GOTO :EOF
+        GOTO :CREATE_TREE_NODE
     )
     SET /A "has.child+=1"
     SET "children.%1=!children.%1!.!index!"
@@ -37,6 +36,7 @@ IF "!need.child!" == "0" (
     SET /A "stride*=2"
     GOTO :CREATE_TREE_LOOP
 )
+:CREATE_TREE_NODE
 IF "!has.child!" == "0" (
     SET "branch.%1=START /B "" "%caller%" THREAD !has.child! %1 !children.%1!"
 ) else (
